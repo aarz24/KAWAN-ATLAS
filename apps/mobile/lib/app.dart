@@ -84,11 +84,12 @@ class _DemoShellState extends State<DemoShell> {
   bool stepFree = false, beginner = false, free = false, seated = false;
   int tab = 0;
   int? vote;
-  bool pollClosed = false, published = false, reportPending = false;
+  bool pollClosed = false, published = false;
   String district = 'all';
   String? eventId;
   final events = {for (final e in demoEvents()) e.id: e};
   final plans = <String, DemoPlan>{};
+  final pendingReports = <String>{};
   final ballots = <int>[0, 0, 0, 0, 0, 0, 1, 1, 1];
   bool helpOpen = false;
 
@@ -111,7 +112,7 @@ class _DemoShellState extends State<DemoShell> {
     vote = null;
     pollClosed = false;
     published = false;
-    reportPending = false;
+    pendingReports.clear();
     plans.clear();
     ballots
       ..clear()
@@ -126,7 +127,7 @@ class _DemoShellState extends State<DemoShell> {
     vote = null;
     pollClosed = false;
     published = false;
-    reportPending = false;
+    pendingReports.clear();
     completed = false;
     eventId = null;
     events
@@ -577,10 +578,10 @@ class _DemoShellState extends State<DemoShell> {
       _button(t.save, () => save(e), icon: Icons.bookmark_outline),
     _outline(
       t.report,
-      () => setState(() => reportPending = true),
+      () => setState(() => pendingReports.add(e.id)),
       icon: Icons.flag_outlined,
     ),
-    if (reportPending) Text(t.reportState),
+    if (pendingReports.contains(e.id)) Text(t.reportState),
   ]);
   void _showPoll() => showModalBottomSheet<void>(
     context: context,

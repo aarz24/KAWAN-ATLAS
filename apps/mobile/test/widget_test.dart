@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kawan_atlas/app.dart';
 
@@ -56,6 +57,24 @@ void main() {
     await tester.scrollUntilVisible(find.text('Simpan rencana'), 120);
     await tester.tap(find.text('Simpan rencana'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Laporkan kegiatan'), 120);
+    await tester.tap(find.text('Laporkan kegiatan'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Belum dikirim'), findsOneWidget);
+    await tester.tap(find.text('Peta').first);
+    await tester.pumpAndSettle();
+    final otherCard = find.ancestor(
+      of: find.text('Seated & standing stretch'),
+      matching: find.byType(Card),
+    );
+    await tester.ensureVisible(otherCard);
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(of: otherCard, matching: find.text('Lanjut')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Seated & standing stretch'), findsOneWidget);
+    expect(find.textContaining('Belum dikirim'), findsNothing);
     await tester.tap(find.text('Saya').last);
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
