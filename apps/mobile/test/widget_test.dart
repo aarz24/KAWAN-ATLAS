@@ -1,8 +1,41 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kawan_atlas/app.dart';
+import 'package:kawan_atlas/map_canvas.dart';
+import 'package:kawan_domain/kawan_domain.dart';
 
 void main() {
+  testWidgets('shared venue pin exposes every filtered occurrence', (
+    tester,
+  ) async {
+    final visible = browse(
+      demoEvents(),
+      const EventFilter(free: true, beginner: true, stepFree: true),
+      'all',
+    );
+    final selected = <String>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: DemoMap(events: visible, onSelect: selected.add),
+        ),
+      ),
+    );
+    expect(visible.length, 3);
+    await tester.tap(find.byTooltip('North Garden'));
+    await tester.pumpAndSettle();
+    expect(find.text('Garden morning stroll'), findsOneWidget);
+    expect(find.text('Sunday easy roll'), findsOneWidget);
+    await tester.tap(find.text('Garden morning stroll'));
+    await tester.pumpAndSettle();
+    expect(selected, ['garden']);
+    await tester.tap(find.byTooltip('North Garden'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sunday easy roll'));
+    await tester.pumpAndSettle();
+    expect(selected, ['garden', 'roll']);
+  });
+
   testWidgets('offline welcome has language, privacy, age and help', (
     tester,
   ) async {

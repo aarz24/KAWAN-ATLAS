@@ -6,48 +6,70 @@ class DemoMap extends StatelessWidget {
   final List<DemoEvent> events;
   final ValueChanged<String> onSelect;
   @override
-  Widget build(BuildContext context) => SizedBox(
-    height: 250,
-    child: ClipRRect(
-      borderRadius: BorderRadius.circular(22),
-      child: LayoutBuilder(
-        builder: (context, box) => Stack(
-          children: [
-            Positioned.fill(
-              child: CustomPaint(painter: _NeighborhoodPainter()),
-            ),
-            for (final event in events)
-              Positioned(
-                left: box.maxWidth * event.x - 20,
-                top: 220 * event.y - 20,
-                child: IconButton.filledTonal(
-                  tooltip: event.title,
-                  onPressed: () => onSelect(event.id),
-                  icon: const Icon(Icons.place_outlined),
-                ),
+  Widget build(BuildContext context) {
+    final markers = <(double, double), List<DemoEvent>>{};
+    for (final event in events) {
+      markers.putIfAbsent((event.x, event.y), () => []).add(event);
+    }
+    return SizedBox(
+      height: 250,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(22),
+        child: LayoutBuilder(
+          builder: (context, box) => Stack(
+            children: [
+              Positioned.fill(
+                child: CustomPaint(painter: _NeighborhoodPainter()),
               ),
-            const Positioned(
-              bottom: 8,
-              right: 8,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.all(Radius.circular(8)),
+              for (final marker in markers.entries)
+                Positioned(
+                  left: box.maxWidth * marker.key.$1 - 24,
+                  top: 220 * marker.key.$2 - 24,
+                  child: marker.value.length == 1
+                      ? IconButton.filledTonal(
+                          tooltip: marker.value.single.title,
+                          onPressed: () => onSelect(marker.value.single.id),
+                          icon: const Icon(Icons.place_outlined),
+                        )
+                      : PopupMenuButton<String>(
+                          tooltip: marker.value.first.venue,
+                          onSelected: onSelect,
+                          itemBuilder: (context) => [
+                            for (final event in marker.value)
+                              PopupMenuItem(
+                                value: event.id,
+                                child: Text(event.title),
+                              ),
+                          ],
+                          icon: Badge(
+                            label: Text('${marker.value.length}'),
+                            child: const Icon(Icons.place_outlined),
+                          ),
+                        ),
                 ),
-                child: Padding(
-                  padding: EdgeInsets.all(4),
-                  child: Text(
-                    'Original synthetic map · Kawan Atlas',
-                    style: TextStyle(fontSize: 10, color: Color(0xff102630)),
+              const Positioned(
+                bottom: 8,
+                right: 8,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.all(Radius.circular(8)),
+                  ),
+                  child: Padding(
+                    padding: EdgeInsets.all(4),
+                    child: Text(
+                      'Original synthetic map · Kawan Atlas',
+                      style: TextStyle(fontSize: 10, color: Color(0xff102630)),
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _NeighborhoodPainter extends CustomPainter {
