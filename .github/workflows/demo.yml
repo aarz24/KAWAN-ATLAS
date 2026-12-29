@@ -1,0 +1,35 @@
+name: Offline Android demo
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.4'
+          channel: stable
+          cache: true
+      - name: Domain rules
+        working-directory: packages/domain
+        run: |
+          dart pub get
+          dart format --output=none --set-exit-if-changed lib test
+          dart analyze
+          dart test
+      - name: Mobile checks
+        working-directory: apps/mobile
+        run: |
+          flutter pub get
+          flutter gen-l10n
+          dart format --output=none --set-exit-if-changed lib test
+          flutter analyze
+          flutter test
+      - name: Demo APK
+        working-directory: apps/mobile
+        run: flutter build apk --debug --flavor demo --target lib/main_demo.dart
